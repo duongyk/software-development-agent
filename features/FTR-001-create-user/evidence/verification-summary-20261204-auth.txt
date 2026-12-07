@@ -1,0 +1,24 @@
+FTR-001 account-provisioning verification summary
+Date: 2026-12-04
+
+Frontend (working directory: project/frontend)
+- `npx vitest run --config vitest.config.ts --reporter=dot`: PASS, 9 files and 40 tests.
+- `npx vitest run --config vitest.config.ts tests/unit/validation/user-validation.spec.ts --reporter=verbose`: PASS, 1 file and 8 tests.
+- `npm run type-check`: PASS, exit 0.
+- `npm run lint`: PASS, exit 0.
+- `npm run format:check`: PASS, exit 0 after formatting.
+- `npm run build`: PASS, exit 0; production assets created.
+- Focused CreateUserForm suite: PASS, 1 file and 12 tests.
+- Focused auth route guard suite: PASS, 1 file and 3 tests.
+
+Backend (working directory: project/backend)
+- `gradlew.bat --offline compileJava`: PASS, exit 0.
+- Focused Gradle test run: BLOCKED before test compilation; Maven Central DNS failed resolving Testcontainers 1.21.3.
+- Offline focused Gradle test run: BLOCKED before test compilation; Testcontainers artifacts are not cached.
+
+Not executed
+- PostgreSQL/Testcontainers integration tests: BLOCKED; Testcontainers dependencies unavailable and Docker was not run.
+- Full-stack Playwright: NOT EXECUTED; no real backend/database/browser flow was started.
+- Dependency audit and manual security/no-secret review for this expanded feature: NOT EXECUTED.
+
+No credentials, environment values, or database data are recorded in this evidence.

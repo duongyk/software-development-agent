@@ -1,0 +1,21 @@
+Focused offline unit/API test evidence
+
+Command:
+  .\gradlew.bat --offline -I offline-validation.init.gradle clean test
+
+Working directory:
+  project/
+
+Execution date:
+  2026-12-03
+
+Exit code:
+  0
+
+JUnit results:
+  UserControllerTest: 9 tests, 9 passed, 0 failed, 0 skipped
+  UserServiceTest: 3 tests, 3 passed, 0 failed, 0 skipped
+  Total: 12 tests, 12 passed, 0 failed, 0 skipped
+
+Scope limitation:
+  A temporary local Gradle init script excluded Testcontainers dependencies and excluded UserRepositoryIntegrationTest.java. This run validates only the service and controller/API test subset; it does not validate the full dependency graph, schema initialization, or PostgreSQL persistence.

@@ -1,0 +1,36 @@
+FTR-001 full-stack verification summary
+Date: 2026-12-03
+Environment: Windows, Java 21.0.5, Node.js 24.14.0, npm 11.12.1
+
+Frontend (working directory: project/frontend)
+  npm ci --no-audit --no-fund: PASS, exit 0
+  npm run type-check: PASS, exit 0
+  npm run lint: PASS, exit 0
+  npm run format:check: PASS, exit 0
+  npm run test:unit: PASS, 4 files and 22 tests passed, exit 0
+  npm run test:unit:coverage: PASS, 4 files and 22 tests passed, exit 0
+    Statements/lines 97.08%; branches 89.53%; functions 100%
+  npm run build: PASS, production dist created, exit 0
+  npm audit --audit-level=moderate: PASS, 0 vulnerabilities, exit 0
+  npm run test:e2e -- --list: PASS, one Playwright test discovered, exit 0
+    This is test discovery only, not an E2E execution result.
+  Vite local smoke test: PASS, GET /users/new returned HTTP 200 using curl --noproxy.
+
+Backend (working directory: project/backend)
+  .\gradlew.bat clean build: BLOCKED, exit 1 during test compilation because Maven Central DNS
+    resolution failed for org.testcontainers:junit-jupiter:1.21.3 and
+    org.testcontainers:postgresql:1.21.3. Main Java compilation and bootJar tasks completed.
+  .\gradlew.bat clean test: BLOCKED, exit 1 for the same unresolved Testcontainers artifacts.
+  Docker-compatible runtime: unavailable; PostgreSQL integration tests were not run.
+
+Full-stack E2E
+  NOT EXECUTED. The backend was not listening on localhost:8080 and no Playwright Chromium
+  browser was installed in the browser cache. No browser was installed and no backend was mocked.
+
+Repository checks
+  bash scripts/verify-documents.sh FTR-001-create-user: PASS, exit 0
+  bash scripts/verify-traceability.sh FTR-001-create-user: PASS, exit 0
+  bash -n scripts/*.sh: PASS, exit 0
+
+Historical backend-only evidence in offline-unit-api-results.txt predates the relocation and
+is not treated as a current backend build, PostgreSQL, or full-stack E2E result.

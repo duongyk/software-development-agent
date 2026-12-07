@@ -1,0 +1,261 @@
+phaseGates:
+  requirement-document:
+    name: Requirement analysis validation
+    mandatory: true
+    requiredInputs: .github/agent-config/state-schema.yaml#/phases/requirement-document/inputs
+    requiredOutputs: .github/agent-config/state-schema.yaml#/phases/requirement-document/outputs
+    validationCommands:
+      - bash scripts/verify-documents.sh <resolved-feature-directory>
+    successConditions:
+      - Requirement IDs are unique, atomic, observable, and tied to measurable acceptance criteria/test cases.
+      - Actors, flows, validation, UI/API behavior, accessibility/security, assumptions, and open questions are covered where applicable.
+      - Existing valid requirements and manual content are preserved.
+    blockingConditions:
+      - Missing feature request, conflicting business rule, or unresolved material ambiguity.
+      - Requirement output missing or template/traceability validation fails.
+    downstreamImpact: Use dependency descendants in state-schema.yaml; invalidate only when the requirement output fingerprint changes.
+  basic-design:
+    name: Basic design validation
+    mandatory: true
+    requiredInputs: .github/agent-config/state-schema.yaml#/phases/basic-design/inputs
+    requiredOutputs: .github/agent-config/state-schema.yaml#/phases/basic-design/outputs
+    validationCommands:
+      - bash scripts/verify-documents.sh <resolved-feature-directory>
+    successConditions:
+      - Requirements map to consistent backend, database, and frontend behavior and test paths.
+      - API/error contracts match source; database compatibility, transaction, accessibility, and security decisions are explicit.
+    blockingConditions:
+      - Requirement is invalid or backend/frontend contracts conflict.
+      - A breaking schema/API/security change lacks required approval.
+    downstreamImpact: Use section-level outputImpactRules in state-schema.yaml; frontend-only presentation changes do not invalidate database design.
+  database-design:
+    name: Database design validation
+    mandatory: true
+    requiredInputs: .github/agent-config/state-schema.yaml#/phases/database-design/inputs
+    requiredOutputs: .github/agent-config/state-schema.yaml#/phases/database-design/outputs
+    validationCommands:
+      - Manual schema, constraints, indexes, transaction, bootstrap, and compatibility review.
+    successConditions:
+      - Database decisions are mapped to requirements and PostgreSQL tests.
+      - Bootstrap schema is not represented as an upgrade migration; schema remains compatible or approval is recorded.
+    blockingConditions:
+      - Destructive/breaking change, data migration, or unavailable required database decision lacks approval.
+    downstreamImpact: Use dependency descendants in state-schema.yaml; database-section changes invalidate implementation and later phases.
+  backend-implementation:
+    name: Backend implementation validation
+    mandatory: true
+    requiredInputs: .github/agent-config/state-schema.yaml#/phases/backend-implementation/inputs
+    requiredOutputs: .github/agent-config/state-schema.yaml#/phases/backend-implementation/outputs
+    validationCommands:
+      - gradlew.bat clean build (Windows) or ./gradlew clean build (POSIX), from project/backend
+      - gradlew.bat clean test (Windows) or ./gradlew clean test (POSIX), from project/backend
+    successConditions:
+      - Backend build and unit/API tests exit 0; Testcontainers PostgreSQL tests actually run and pass.
+      - Existing public behavior, safe errors, and controller-service-repository boundaries are preserved.
+    blockingConditions:
+      - Any required backend test fails, cannot execute, or integration test is skipped/unavailable.
+      - Design prerequisite is invalid or a restricted contract/security/schema change lacks approval.
+    downstreamImpact: Use dependency descendants in state-schema.yaml; backend/API changes invalidate frontend integration and later phases.
+  frontend-implementation:
+    name: Frontend implementation validation
+    mandatory: true
+    requiredInputs: .github/agent-config/state-schema.yaml#/phases/frontend-implementation/inputs
+    requiredOutputs: .github/agent-config/state-schema.yaml#/phases/frontend-implementation/outputs
+    validationCommands:
+      - npm ci
+      - npm run type-check
+      - npm run lint
+      - npm run format:check
+      - npm run test:unit
+      - npm run build
+    successConditions:
+      - All listed commands exit 0 and API types match current backend source.
+      - User-visible loading/error/success, validation, accessibility, and safe rendering behavior are verified.
+    blockingConditions:
+      - Install, type, lint, formatting, unit/component, or build gate fails or is unexecuted.
+      - Backend contract mismatch or unapproved dependency/security change.
+    downstreamImpact: Use dependency descendants in state-schema.yaml; presentation-only frontend changes do not invalidate database design.
+  testing:
+    name: Test planning and execution validation
+    mandatory: true
+    requiredInputs: .github/agent-config/state-schema.yaml#/phases/testing/inputs
+    requiredOutputs: .github/agent-config/state-schema.yaml#/phases/testing/outputs
+    validationCommands:
+      - Backend and frontend commands required by their gates above.
+      - npm run test:e2e from project/frontend when the real browser/backend/PostgreSQL are available.
+    successConditions:
+      - Every acceptance criterion maps to tests and actual outcomes are recorded as PASS, FAIL, BLOCKED, SKIPPED, or NOT EXECUTED.
+      - Evidence is sanitized; full-stack E2E passes only with real frontend, backend, database, and browser.
+    blockingConditions:
+      - A mandatory test failed or cannot be executed; no fabricated evidence or inferred pass.
+      - Traceability does not map requirements to source, tests, and truthful results.
+    downstreamImpact: Use dependency descendants in state-schema.yaml; test/report corrections invalidate quality review, not implementation.
+  quality-review:
+    name: Quality review and delivery validation
+    mandatory: true
+    requiredInputs: .github/agent-config/state-schema.yaml#/phases/quality-review/inputs
+    requiredOutputs: .github/agent-config/state-schema.yaml#/phases/quality-review/outputs
+    validationCommands:
+      - bash scripts/verify-documents.sh <resolved-feature-directory>
+      - bash scripts/verify-traceability.sh <resolved-feature-directory>
+      - npm audit --audit-level=moderate from project/frontend, subject to tool-policy approval.
+    successConditions:
+      - Manual review, security/no-secret review, traceability, all mandatory quality gates, and delivery report are supported by actual evidence.
+      - COMPLETED is reported only when every mandatory gate passes.
+    blockingConditions:
+      - Any mandatory gate failed, was blocked, or was not executed; unresolved critical/security/compatibility finding.
+    downstreamImpact: Use dependency descendants in state-schema.yaml; findings that alter upstream artifacts invalidate affected descendants.
+
+gates:
+  - id: QG-001
+    name: Required document gate
+    method: bash scripts/verify-documents.sh <feature-id>
+    working_directory: repository root
+    pass_criteria: All required feature documents and the evidence directory exist and are non-empty.
+    evidence: Command output and exit code.
+    failure_action: Create or repair in-scope documents; otherwise fail.
+    mandatory: true
+  - id: QG-002
+    name: Requirement quality gate
+    method: Manual review of requirement definition and acceptance criteria against the feature request.
+    working_directory: repository root
+    pass_criteria: IDs are unique, behavior is measurable, and every criterion maps to a test.
+    evidence: Requirement review and test-plan links.
+    failure_action: Resolve gaps before implementation.
+    mandatory: true
+  - id: QG-003
+    name: Design consistency gate
+    method: Manual review of API, backend/frontend design, component mapping, CORS, and traceability.
+    working_directory: repository root
+    pass_criteria: Requirements map to consistent implemented layers and files.
+    evidence: Design review and traceability.
+    failure_action: Correct design before coding or block.
+    mandatory: true
+  - id: QG-004
+    name: Backend build gate
+    method: gradlew.bat clean build on Windows; ./gradlew clean build on POSIX.
+    working_directory: project/backend
+    pass_criteria: Gradle Wrapper exits 0.
+    evidence: Gradle output, exit code, and test XML.
+    failure_action: Fix safe defects; never mask compilation or test failures.
+    mandatory: true
+  - id: QG-005
+    name: Backend unit and API test gate
+    method: gradlew.bat clean test on Windows; ./gradlew clean test on POSIX; inspect test results.
+    working_directory: project/backend
+    pass_criteria: Tests execute with zero failures; skipped tests are disclosed.
+    evidence: Gradle output and test reports.
+    failure_action: Fix failures or mark the gate failed.
+    mandatory: true
+  - id: QG-006
+    name: Backend integration-test gate
+    method: Run Testcontainers-backed tests as part of the Gradle test task.
+    working_directory: project/backend
+    pass_criteria: PostgreSQL integration tests actually execute and pass.
+    evidence: Integration test report and container execution.
+    failure_action: If Docker or dependencies are unavailable, mark BLOCKED.
+    mandatory: true
+  - id: QG-007
+    name: Frontend install gate
+    method: npm ci
+    working_directory: project/frontend
+    pass_criteria: Lockfile is honored and installation exits 0.
+    evidence: npm output and exit code.
+    failure_action: Correct manifest/lockfile; do not substitute npm install.
+    mandatory: true
+  - id: QG-008
+    name: Frontend type-check gate
+    method: npm run type-check
+    working_directory: project/frontend
+    pass_criteria: Vue and TypeScript checks exit 0 without unchecked errors.
+    evidence: Command output and exit code.
+    failure_action: Fix types; do not suppress errors broadly.
+    mandatory: true
+  - id: QG-009
+    name: Frontend lint gate
+    method: npm run lint
+    working_directory: project/frontend
+    pass_criteria: ESLint exits 0 with no warnings.
+    evidence: Command output and exit code.
+    failure_action: Fix findings; do not disable rules broadly.
+    mandatory: true
+  - id: QG-010
+    name: Frontend unit-test gate
+    method: npm run test:unit
+    working_directory: project/frontend
+    pass_criteria: All tests execute and pass.
+    evidence: Vitest summary and exit code.
+    failure_action: Fix failures; report blocked execution.
+    mandatory: true
+  - id: QG-011
+    name: Frontend production-build gate
+    method: npm run build
+    working_directory: project/frontend
+    pass_criteria: Type-check and Vite production build exit 0 and create dist/.
+    evidence: Build output and exit code.
+    failure_action: Fix build errors; do not infer success from dev-server startup.
+    mandatory: true
+  - id: QG-012
+    name: Full-stack E2E gate
+    method: npm run test:e2e
+    working_directory: project/frontend
+    pass_criteria: Real-browser Playwright test passes against running frontend, backend, and PostgreSQL; backend is not mocked.
+    evidence: Playwright report and exit code.
+    failure_action: If browser/backend/database is unavailable, mark BLOCKED or NOT EXECUTED; never fabricate.
+    mandatory: true
+  - id: QG-013
+    name: Traceability gate
+    method: bash scripts/verify-traceability.sh <feature-id> plus review.
+    working_directory: repository root
+    pass_criteria: Each functional requirement maps to design, task, source, test IDs, and a truthful result.
+    evidence: Checker output and traceability table.
+    failure_action: Repair links or report failure.
+    mandatory: true
+  - id: QG-014
+    name: Security gate
+    method: Manual backend/frontend trust-boundary review plus npm audit --audit-level=moderate.
+    working_directory: repository root and project/frontend
+    pass_criteria: No unresolved security issue or exposed internal detail; dependency audit has no findings.
+    evidence: Recorded review, audit output, and findings.
+    failure_action: Fix safe findings or block.
+    mandatory: true
+  - id: QG-015
+    name: No-secret gate
+    method: Manual inspection of changed files/evidence; search for secret patterns without printing matches; verify no real .env exists.
+    working_directory: repository root
+    pass_criteria: No real secret or .env file is tracked or retained.
+    evidence: Sanitized scan result.
+    failure_action: Remove safely and report any exposed credential.
+    mandatory: true
+  - id: QG-016
+    name: Delivery gate
+    method: Manual review of delivery report, test report, and gate evidence.
+    working_directory: repository root
+    pass_criteria: COMPLETED only if every mandatory gate passes; otherwise PARTIALLY COMPLETED or BLOCKED with reasons.
+    evidence: Delivery report and linked evidence.
+    failure_action: Correct the report; never claim completion with an unresolved gate.
+    mandatory: true
+  - id: QG-017
+    name: Frontend format gate
+    method: npm run format:check
+    working_directory: project/frontend
+    pass_criteria: Prettier formatting check exits 0.
+    evidence: Command output and exit code.
+    failure_action: Format in-scope files and rerun the check.
+    mandatory: true
+  - id: QG-018
+    name: Lifecycle state-management tests
+    method: python -m unittest discover -s .github/skills/lifecycle-common/tests -p "test_*.py"
+    working_directory: repository root
+    pass_criteria: Deterministic tests cover exact/ambiguous resolution, state schema, fingerprint modes, blockers, invalidation, atomic writes, status, and non-mutating dry-run.
+    evidence: Python unittest summary and exit code.
+    failure_action: Fix lifecycle-state behavior; do not mark the lifecycle tooling validated until tests pass.
+    mandatory: true
+  - id: QG-019
+    name: Prompt, agent, and state-schema consistency
+    method: Manual review of all .github/prompts wrappers, agent routing, phase skills, workflow, and state-schema references.
+    working_directory: repository root
+    pass_criteria: Every command maps to exactly one prompt and the correct skill/agent; options are consistent; phase artifact/template paths and optional feedback/addition inputs match state-schema.yaml; the dependency graph has one authoritative source.
+    evidence: Recorded architecture review and prompt inventory.
+    failure_action: Resolve routing/configuration conflicts before delivery.
+    mandatory: true

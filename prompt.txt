@@ -1,0 +1,1149 @@
+You are working in an existing repository that contains a custom GitHub Copilot agent for a traceable full-stack development lifecycle.
+
+Your task is to inspect the existing repository and update the agent architecture so that:
+
+1. Each lifecycle phase can be executed independently through a dedicated slash command.
+2. The complete lifecycle can be executed from beginning to end through one slash command.
+3. An interrupted lifecycle can resume from the correct phase.
+4. Every phase automatically determines whether it is:
+   - running for the first time,
+   - reviewing an existing result,
+   - updating an existing result because its input changed,
+   - being forcibly rerun,
+   - or blocked by missing or invalid prerequisites.
+5. Existing valid work must be preserved rather than blindly regenerated.
+6. Changes to an upstream phase must invalidate or mark affected downstream phases for review or update.
+
+Do not create a second agent architecture alongside the existing one. Inspect, reuse, refactor, and update the current files.
+
+# 1. Repository inspection
+
+Before changing any file:
+
+1. Read:
+   - `AGENTS.md`
+   - `.github/copilot-instructions.md`
+   - `.github/agents/development-lifecycle.agent.md`
+   - `.github/agent-config/project-context.yaml`
+   - `.github/agent-config/workflow.md`
+   - `.github/agent-config/tool-policy.md`
+   - `.github/agent-config/quality-gates.yaml`
+
+2. Inspect all skills under:
+   - `.github/skills/`
+
+3. Inspect the existing feature structure under:
+   - `features/`
+
+4. Inspect the existing templates under:
+   - `templates/`
+
+5. Inspect scripts under:
+   - `scripts/`
+   - `.github/skills/**/scripts/`
+
+6. Inspect any legacy agent implementation under:
+   - `agent/`
+   - `agent/prompts/`
+
+7. Identify duplicated, conflicting, obsolete, or inconsistent instructions.
+
+Before editing, summarize:
+
+- the current lifecycle phases,
+- existing agent and skill responsibilities,
+- existing duplicated structures,
+- existing outputs for each phase,
+- and the files that will be updated, created, moved, archived, or removed.
+
+Do not delete legacy files immediately. First determine whether they contain unique instructions that must be migrated into `.github/`.
+
+# 2. Target architecture
+
+Refactor the repository toward this architecture:
+
+.github/
+├── agents/
+│   └── development-lifecycle.agent.md
+├── prompts/
+│   ├── requirement-document.prompt.md
+│   ├── basic-design.prompt.md
+│   ├── database-design.prompt.md
+│   ├── backend-implementation.prompt.md
+│   ├── frontend-implementation.prompt.md
+│   ├── testing.prompt.md
+│   ├── quality-review.prompt.md
+│   ├── feature-status.prompt.md
+│   └── feature-all.prompt.md
+├── skills/
+│   ├── lifecycle-common/
+│   │   ├── SKILL.md
+│   │   ├── references/
+│   │   │   └── state-management.md
+│   │   └── scripts/
+│   │       └── phase_state.py
+│   ├── requirement-document/
+│   ├── basic-design/
+│   ├── database-design/
+│   ├── spring-backend/
+│   ├── vue-frontend/
+│   ├── testing/
+│   └── quality-review/
+├── agent-config/
+│   ├── project-context.yaml
+│   ├── workflow.md
+│   ├── quality-gates.yaml
+│   ├── tool-policy.md
+│   └── state-schema.yaml
+└── copilot-instructions.md
+
+The current repository may use slightly different names. Preserve existing naming where changing it would break references, but keep the responsibilities described below.
+
+# 3. Separation of responsibilities
+
+Implement the following separation.
+
+## 3.1 Prompt files
+
+Files under `.github/prompts/` are thin user-facing command wrappers.
+
+They must:
+
+- accept a feature ID,
+- accept a small supported set of options,
+- select the `Development Lifecycle` custom agent,
+- identify the requested phase,
+- delegate execution to the relevant skill,
+- and define the expected command summary.
+
+They must not contain the complete implementation workflow.
+
+## 3.2 Development Lifecycle agent
+
+`.github/agents/development-lifecycle.agent.md` is the orchestrator.
+
+It must:
+
+- resolve the requested command and feature,
+- route execution to the correct skill,
+- enforce phase order and dependencies,
+- coordinate complete lifecycle execution,
+- stop on blocking failures,
+- preserve existing work,
+- and return a clear phase summary.
+
+It must not duplicate detailed instructions already owned by phase-specific skills.
+
+## 3.3 Lifecycle Common skill
+
+Create `.github/skills/lifecycle-common/`.
+
+This skill owns shared behavior:
+
+- feature ID resolution,
+- feature-directory resolution,
+- state-file loading,
+- state-file validation,
+- input fingerprint calculation,
+- output fingerprint calculation,
+- execution-mode detection,
+- prerequisite validation,
+- downstream invalidation,
+- safe state updates,
+- state reporting,
+- and common execution summaries.
+
+## 3.4 Phase-specific skills
+
+Each phase-specific skill owns:
+
+- phase inputs,
+- expected outputs,
+- phase-specific processing,
+- preservation and update rules,
+- quality gates,
+- and downstream impact definitions.
+
+Do not duplicate common state-management logic in every phase skill.
+
+# 4. Supported commands
+
+Create prompt files that provide the following slash commands:
+
+/requirement-document <feature-id> [options]
+/basic-design <feature-id> [options]
+/database-design <feature-id> [options]
+/backend-implementation <feature-id> [options]
+/frontend-implementation <feature-id> [options]
+/testing <feature-id> [options]
+/quality-review <feature-id> [options]
+/feature-status <feature-id>
+/feature-all <feature-id> [options]
+
+Examples:
+
+/requirement-document FTR-001
+/basic-design FTR-001
+/database-design FTR-001
+/backend-implementation FTR-001
+/frontend-implementation FTR-001
+/testing FTR-001
+/quality-review FTR-001
+/feature-status FTR-001
+/feature-all FTR-001
+
+Support these options where applicable:
+
+--force
+--review-only
+--dry-run
+--from=<phase>
+--to=<phase>
+
+Rules:
+
+- `--force` forces phase re-evaluation but must not blindly delete existing content.
+- `--review-only` reports findings without modifying functional artifacts.
+- `--dry-run` reports intended actions without modifying artifacts, source code, tests, or state.
+- `--from` and `--to` apply primarily to `/feature-all`.
+- Unsupported combinations must produce a clear error instead of being silently ignored.
+- Do not introduce additional options unless they provide a necessary repository-specific behavior.
+
+# 5. Feature resolution
+
+Commands receive a feature ID such as:
+
+FTR-001
+
+The agent must resolve this to a feature directory such as:
+
+features/FTR-001-create-user/
+
+Resolution rules:
+
+1. Search only under the configured feature root.
+2. Match the exact feature ID at the beginning of the feature directory name.
+3. Resolve case-insensitively only if the repository convention allows it.
+4. If exactly one directory matches, use it.
+5. If no directory matches, report the missing feature.
+6. If multiple directories match, stop and report the ambiguity.
+7. Do not guess which feature directory to use.
+8. Do not create a new feature automatically unless the active command explicitly supports feature creation.
+
+# 6. Per-feature state management
+
+Each feature must have its own state file:
+
+features/<feature-directory>/state.yaml
+
+Do not use one global state file for all features.
+
+Create `.github/agent-config/state-schema.yaml` to document and validate the supported state structure.
+
+Use this conceptual structure, adapting paths and phase names to the existing repository:
+
+schemaVersion: 1
+
+feature:
+  id: FTR-001
+  directory: FTR-001-create-user
+
+workflow:
+  status: in_progress
+  currentPhase: basic-design
+  lastUpdatedAt: "<ISO-8601 timestamp>"
+
+phases:
+  requirement:
+    status: completed
+    executionMode: initial
+    dependsOn: []
+    inputFiles:
+      - path: feature.md
+        sha256: "<hash>"
+    outputFiles:
+      - path: requirement-definition.md
+        sha256: "<hash>"
+    startedAt: "<ISO-8601 timestamp>"
+    completedAt: "<ISO-8601 timestamp>"
+    validation:
+      status: passed
+      checks:
+        - requirement-template
+        - acceptance-criteria
+        - requirement-traceability
+    notes: []
+
+  basicDesign:
+    status: pending
+    dependsOn:
+      - requirement
+
+Use only these phase statuses:
+
+- pending
+- in_progress
+- completed
+- needs_update
+- failed
+- blocked
+- skipped
+
+Use only these execution modes:
+
+- initial
+- review
+- update
+- forced
+- review_only
+- dry_run
+
+Do not use vague values such as:
+
+- done
+- okay
+- nearly_done
+- almost_complete
+
+# 7. State-management script
+
+Create:
+
+.github/skills/lifecycle-common/scripts/phase_state.py
+
+Use the Python standard library wherever possible.
+
+The script must provide deterministic operations for:
+
+1. Resolving a feature directory by feature ID.
+2. Loading and validating `state.yaml`.
+3. Calculating SHA-256 fingerprints of phase inputs and outputs.
+4. Comparing current fingerprints with the previous execution.
+5. Determining whether input changed.
+6. Determining whether output changed outside the agent.
+7. Updating phase status.
+8. Recording execution mode.
+9. Recording validation results.
+10. Marking downstream phases as `needs_update`.
+11. Printing feature status.
+12. Safely writing state without leaving a partially written YAML file.
+
+If YAML parsing requires a dependency already present in the repository, reuse it. Otherwise:
+
+- prefer a dependency already approved by the project,
+- document the dependency,
+- or use a deterministic alternative compatible with the repository.
+
+Do not add an unnecessary runtime dependency without checking existing project policy.
+
+The script interface should be simple and documented. For example:
+
+python .github/skills/lifecycle-common/scripts/phase_state.py resolve FTR-001
+
+python .github/skills/lifecycle-common/scripts/phase_state.py status FTR-001
+
+python .github/skills/lifecycle-common/scripts/phase_state.py inspect \
+  --feature FTR-001 \
+  --phase basic-design
+
+python .github/skills/lifecycle-common/scripts/phase_state.py start \
+  --feature FTR-001 \
+  --phase basic-design \
+  --mode update
+
+python .github/skills/lifecycle-common/scripts/phase_state.py complete \
+  --feature FTR-001 \
+  --phase basic-design \
+  --validation passed
+
+python .github/skills/lifecycle-common/scripts/phase_state.py fail \
+  --feature FTR-001 \
+  --phase basic-design \
+  --reason "Validation failed"
+
+python .github/skills/lifecycle-common/scripts/phase_state.py invalidate-downstream \
+  --feature FTR-001 \
+  --phase requirement
+
+The implementation may improve these commands, but keep the interface compact and consistent.
+
+# 8. Execution-mode detection
+
+Every phase must automatically classify execution before modifying files.
+
+## 8.1 Initial execution
+
+Use `initial` when:
+
+- no valid completed phase-state entry exists,
+- or the expected output has not been created.
+
+Behavior:
+
+1. Read current inputs.
+2. Read the applicable template.
+3. Generate the expected output.
+4. Validate the output.
+5. Record fingerprints.
+6. Complete the state only after validation finishes.
+
+## 8.2 Review execution
+
+Use `review` when:
+
+- a completed and validated output exists,
+- recorded inputs have not changed,
+- output fingerprints match the recorded values,
+- and no dependency was invalidated.
+
+Behavior:
+
+1. Review the existing output against current inputs and quality gates.
+2. Preserve valid content.
+3. Do not rewrite the entire output merely to adjust formatting.
+4. Apply only necessary corrections.
+5. If no change is needed, report `NO CHANGE`.
+6. Refresh validation information when appropriate.
+
+## 8.3 Update execution
+
+Use `update` when:
+
+- an input fingerprint changed,
+- an upstream dependency changed,
+- the phase is marked `needs_update`,
+- or the output is no longer consistent with current source, tests, or documents.
+
+Behavior:
+
+1. Compare existing output with current inputs.
+2. Identify affected sections.
+3. Preserve unaffected valid content.
+4. Update only affected sections.
+5. Do not silently remove manually added content.
+6. Report material conflicts.
+7. Run the phase quality gates.
+8. Update fingerprints.
+9. Mark affected downstream phases as `needs_update`.
+
+## 8.4 Forced execution
+
+Use `forced` when `--force` is provided.
+
+Behavior:
+
+1. Re-evaluate the whole phase.
+2. Read existing output before editing.
+3. Preserve valid content where possible.
+4. Do not delete and recreate files by default.
+5. Run all validation checks even when input is unchanged.
+6. Clearly report that execution was forced.
+
+## 8.5 Review-only execution
+
+Use `review_only` when `--review-only` is provided.
+
+Behavior:
+
+1. Read and evaluate the artifacts.
+2. Execute non-destructive validation where allowed.
+3. Do not modify phase artifacts, source, tests, or state.
+4. Return findings with severity, location, impact, and recommendation.
+
+## 8.6 Dry-run execution
+
+Use `dry_run` when `--dry-run` is provided.
+
+Behavior:
+
+1. Resolve the feature and phase.
+2. Determine expected execution mode.
+3. Report the inputs, outputs, affected files, checks, and downstream impact.
+4. Do not modify artifacts, code, tests, scripts, or state.
+
+## 8.7 Blocked execution
+
+Set phase status to `blocked` when:
+
+- a required upstream phase is missing or invalid,
+- required input is unavailable,
+- there is a material unresolved ambiguity,
+- an action requires approval under `tool-policy.md`,
+- or execution would require an unsafe or destructive change.
+
+A blocked phase must state:
+
+- the blocking condition,
+- affected files or phase,
+- and the exact action required to unblock it.
+
+# 9. Phase dependencies
+
+Define the dependency graph in one authoritative location.
+
+Use the current repository lifecycle, expected to be similar to:
+
+requirement
+  -> basic-design
+  -> database-design
+  -> backend-implementation
+  -> frontend-implementation
+  -> testing
+  -> quality-review
+
+If backend and frontend can run independently after design, encode that explicitly rather than assuming a strict unnecessary sequence.
+
+For example, the repository may use:
+
+requirement
+  -> basic-design
+      -> database-design
+          -> backend-implementation
+      -> frontend-implementation
+  -> testing
+  -> quality-review
+
+Determine the correct graph by reading the current workflow and phase outputs.
+
+The dependency graph must define:
+
+- prerequisites of each phase,
+- downstream phases,
+- input artifacts,
+- output artifacts,
+- and invalidation behavior.
+
+Do not duplicate contradictory phase graphs across multiple files.
+
+# 10. Downstream invalidation
+
+When a completed upstream artifact changes:
+
+1. Determine whether the change materially affects downstream phases.
+2. Mark directly affected phases as `needs_update`.
+3. Propagate `needs_update` to further dependent phases when necessary.
+4. Do not automatically delete downstream artifacts.
+5. Keep their previous outputs available for comparison and selective update.
+6. Include the invalidation reason in state notes.
+
+Examples:
+
+- A requirement change should normally mark basic design and later dependent phases as `needs_update`.
+- A database design change should normally affect backend implementation, integration tests, and quality review.
+- A backend API contract change should normally affect frontend integration, relevant tests, traceability, and quality review.
+- A frontend-only presentation change should not automatically invalidate database design.
+- A test-report correction that does not change implementation should not automatically invalidate backend or frontend implementation.
+
+Use dependency-aware invalidation, not “invalidate everything” for every change.
+
+# 11. Existing artifact handling
+
+Add equivalent instructions to all phase skills, preferably by referencing `lifecycle-common`.
+
+Before generating or modifying an artifact:
+
+1. Determine whether the expected output exists.
+2. Read the existing output completely.
+3. Compare it with current inputs and upstream artifacts.
+4. Determine execution mode.
+5. Preserve valid existing content.
+6. Update only sections affected by current changes or findings.
+7. Do not silently remove manually added content.
+8. Do not fabricate missing decisions, evidence, test results, or approvals.
+9. Record unresolved conflicts instead of guessing.
+10. Run phase validation after modification.
+11. Update state only after validation finishes.
+12. Report all changed, unchanged, blocked, and invalidated artifacts.
+
+# 12. Phase-specific commands
+
+Create the following prompt files.
+
+## 12.1 requirement-document.prompt.md
+
+Command:
+
+/requirement-document <feature-id> [--force] [--review-only] [--dry-run]
+
+Responsibilities:
+
+- resolve the feature,
+- read the feature input,
+- read existing requirement documents,
+- create, review, or update the requirement definition,
+- ensure actors, preconditions, trigger, main flow, alternative flow, exception flow, validation, API/UI behavior, acceptance criteria, and traceability are present where applicable,
+- validate the requirement document,
+- update state,
+- and mark affected downstream phases when requirements materially change.
+
+Expected primary output:
+
+features/<feature>/requirement-definition.md
+
+Use the repository's existing template if one exists.
+
+## 12.2 basic-design.prompt.md
+
+Command:
+
+/basic-design <feature-id> [--force] [--review-only] [--dry-run]
+
+Responsibilities:
+
+- verify requirement prerequisites,
+- read the requirement definition,
+- read the existing basic design,
+- inspect relevant existing backend and frontend architecture,
+- create, review, or update the design,
+- preserve valid manually maintained design content,
+- ensure design traceability to requirements,
+- validate the design,
+- update state,
+- and invalidate affected downstream phases after material design changes.
+
+Expected primary output:
+
+features/<feature>/basic-design.md
+
+## 12.3 database-design.prompt.md
+
+Command:
+
+/database-design <feature-id> [--force] [--review-only] [--dry-run]
+
+Responsibilities:
+
+- verify design prerequisites,
+- inspect existing PostgreSQL conventions and schema,
+- create or update database design information,
+- distinguish bootstrap schema from database upgrade strategy,
+- identify destructive or approval-required changes,
+- validate schema, constraints, indexes, uniqueness, transactions, and compatibility,
+- update state,
+- and invalidate affected implementation and test phases when needed.
+
+Use existing repository output conventions. Do not invent a new database artifact if the repository intentionally stores database design inside `basic-design.md`; in that case, update the designated section and record it as the phase output.
+
+## 12.4 backend-implementation.prompt.md
+
+Command:
+
+/backend-implementation <feature-id> [--force] [--review-only] [--dry-run]
+
+Responsibilities:
+
+- verify requirement, design, and database prerequisites,
+- inspect current Spring Boot architecture and conventions,
+- implement or update backend code,
+- preserve existing public behavior unless an approved requirement changes it,
+- maintain controller-service-repository boundaries,
+- implement validation, normalization, transactions, error handling, and persistence consistently,
+- create or update relevant tests,
+- run allowed backend verification,
+- update traceability and state,
+- and invalidate affected frontend integration, testing, and review phases when contracts change.
+
+Do not report tests as passed unless they were actually executed successfully.
+
+## 12.5 frontend-implementation.prompt.md
+
+Command:
+
+/frontend-implementation <feature-id> [--force] [--review-only] [--dry-run]
+
+Responsibilities:
+
+- verify prerequisites,
+- inspect current Vue 3, TypeScript, and Vite conventions,
+- implement or update the frontend,
+- use typed services and the shared API client,
+- keep request and response types aligned with the backend contract,
+- handle loading, duplicate submission, validation, error, success, reset, focus, and accessibility behavior,
+- create or update relevant tests,
+- run allowed frontend verification,
+- update traceability and state,
+- and invalidate affected testing and quality-review phases.
+
+Do not contact a real external API from frontend unit tests.
+
+## 12.6 testing.prompt.md
+
+Command:
+
+/testing <feature-id> [--force] [--review-only] [--dry-run]
+
+Responsibilities:
+
+- verify implementation prerequisites,
+- create or update test plans and tests,
+- map tests to acceptance criteria,
+- execute only approved verification commands,
+- distinguish unit, integration, and full-stack E2E results,
+- distinguish `PASSED`, `FAILED`, `BLOCKED`, `SKIPPED`, and `NOT EXECUTED`,
+- avoid fabricated evidence,
+- keep secrets and sensitive payloads out of evidence,
+- update test plan, test report, traceability, and state,
+- and block quality review when required tests fail.
+
+Full-stack E2E may be marked passed only if the real browser, frontend, backend, and database were actually used as required by the repository workflow.
+
+## 12.7 quality-review.prompt.md
+
+Command:
+
+/quality-review <feature-id> [--force] [--review-only] [--dry-run]
+
+Responsibilities:
+
+- verify required upstream phases,
+- inspect requirements, design, implementation, tests, reports, and traceability,
+- review without expanding scope,
+- report findings with severity, location, impact, and evidence,
+- fix only in-scope findings that can be resolved safely,
+- rerun affected checks after fixes,
+- block completion for unresolved critical or required findings,
+- update delivery report and state,
+- and declare completion only when every required quality gate passes.
+
+## 12.8 feature-status.prompt.md
+
+Command:
+
+/feature-status <feature-id>
+
+This is read-only.
+
+Report:
+
+- resolved feature directory,
+- workflow status,
+- current phase,
+- each phase status,
+- previous execution mode,
+- input-change status,
+- output-change status,
+- validation status,
+- blockers,
+- invalidation reasons,
+- and recommended next command.
+
+Example output:
+
+Feature: FTR-001
+Directory: features/FTR-001-create-user
+Workflow: IN_PROGRESS
+
+Phase                     Status          Last mode     Validation
+Requirement               COMPLETED       INITIAL       PASS
+Basic design              NEEDS_UPDATE    REVIEW        STALE
+Database design           BLOCKED         -             -
+Backend implementation    BLOCKED         -             -
+Frontend implementation   BLOCKED         -             -
+Testing                   BLOCKED         -             -
+Quality review            BLOCKED         -             -
+
+Reason:
+- requirement-definition.md changed after the last basic-design execution.
+
+Recommended next command:
+/basic-design FTR-001
+
+Do not modify `state.yaml` while displaying status.
+
+## 12.9 feature-all.prompt.md
+
+Command:
+
+/feature-all <feature-id> [--from=<phase>] [--to=<phase>] [--force] [--dry-run]
+
+Responsibilities:
+
+1. Resolve the feature.
+2. Load and validate state.
+3. Inspect current artifacts rather than trusting state blindly.
+4. Reconcile state with actual input and output fingerprints.
+5. Determine the first phase that is:
+   - pending,
+   - failed,
+   - blocked but now unblocked,
+   - or needs_update.
+6. Skip only a phase that:
+   - is completed,
+   - previously passed validation,
+   - has unchanged inputs,
+   - has valid outputs,
+   - and is unaffected by upstream changes.
+7. Execute phases in dependency order.
+8. Validate each phase before proceeding.
+9. Update state after each phase.
+10. Stop immediately on a blocking failure.
+11. Do not mark the lifecycle complete unless every required phase passes.
+12. Return a phase-by-phase execution summary.
+
+If `--from` is specified:
+
+- begin no earlier than the requested phase,
+- but still validate required prerequisites,
+- and stop if prerequisites are invalid.
+
+If `--to` is specified:
+
+- stop after the requested phase passes,
+- and leave later phases unchanged except for necessary invalidation.
+
+If `--force` is specified for the complete lifecycle:
+
+- force re-evaluation of phases within the selected range,
+- but preserve valid existing work,
+- and do not blindly recreate every file.
+
+# 13. Development Lifecycle agent routing
+
+Update `.github/agents/development-lifecycle.agent.md`.
+
+The agent must recognize:
+
+- explicit phase commands,
+- full-lifecycle commands,
+- status requests,
+- and natural-language requests that clearly map to one phase.
+
+Use a routing table similar to:
+
+| Requested operation | Skill |
+| --- | --- |
+| Common state and lifecycle behavior | lifecycle-common |
+| Requirement document | requirement-document |
+| Basic design | basic-design |
+| Database design | database-design |
+| Backend implementation | spring-backend |
+| Frontend implementation | vue-frontend |
+| Testing | testing |
+| Quality review | quality-review |
+| Complete lifecycle | orchestrate all applicable skills |
+| Feature status | lifecycle-common status operation |
+
+The agent must load only the skills needed for the current phase.
+
+For `/feature-all`, load each phase skill when that phase becomes active rather than loading all detailed references at initialization.
+
+# 14. Workflow update
+
+Update `.github/agent-config/workflow.md` to document:
+
+1. Initialization
+2. Feature resolution
+3. State reconciliation
+4. Phase selection
+5. Execution-mode detection
+6. Phase execution
+7. Phase validation
+8. State update
+9. Downstream invalidation
+10. Final reporting
+
+Document both modes:
+
+## Independent phase execution
+
+Example:
+
+/requirement-document FTR-001
+/basic-design FTR-001
+
+## Complete lifecycle execution
+
+Example:
+
+/feature-all FTR-001
+
+Document resume behavior:
+
+- completed valid phases are skipped,
+- stale phases are updated,
+- failed phases are rerun,
+- blocked phases are retried only after the blocking condition is resolved,
+- downstream phases are not trusted when an upstream input changed.
+
+# 15. Quality-gate update
+
+Update `.github/agent-config/quality-gates.yaml`.
+
+Each phase must have:
+
+- gate name,
+- required inputs,
+- required outputs,
+- validation commands where applicable,
+- success conditions,
+- blocking conditions,
+- and downstream impact.
+
+Quality gates must be based on actual evidence.
+
+Never mark a quality gate passed based only on:
+
+- expected behavior,
+- file presence,
+- an unexecuted command,
+- or agent assumption.
+
+A document may require content validation in addition to file existence.
+
+# 16. Tool-policy compliance
+
+Keep all operations consistent with `.github/agent-config/tool-policy.md`.
+
+The agent must not:
+
+- perform destructive Git operations,
+- delete user work,
+- remove tests to make checks pass,
+- weaken quality gates,
+- expose secrets,
+- add credentials,
+- perform destructive database changes without approval,
+- fabricate command or test output,
+- or modify files outside the allowed repository scope.
+
+When an action requires approval, stop and report:
+
+- the requested action,
+- why it requires approval,
+- the exact affected files or systems,
+- and a safe alternative where possible.
+
+# 17. Legacy structure cleanup
+
+Inspect:
+
+agent/
+agent/prompts/
+agent/workflow.md
+agent/project-context.md
+agent/quality-gates.md
+agent/tool-policy.md
+
+Compare them against `.github/`.
+
+If they contain unique useful instructions:
+
+1. Migrate those instructions into the appropriate `.github/` file.
+2. Remove duplication.
+3. Update all references.
+4. Move obsolete files to an archive directory only if repository policy permits it.
+
+If safe deletion is not permitted, create:
+
+legacy-agent/README.md
+
+or another repository-appropriate notice explaining that the legacy files are no longer authoritative.
+
+There must be one authoritative source for:
+
+- workflow,
+- project context,
+- tool policy,
+- quality gates,
+- agent routing,
+- phase skills,
+- and command wrappers.
+
+# 18. Tests for lifecycle behavior
+
+Add deterministic tests for `phase_state.py`.
+
+At minimum, test:
+
+1. Exact feature resolution.
+2. No matching feature.
+3. Multiple matching features.
+4. Missing state file.
+5. Initial execution detection.
+6. Review detection for unchanged input and output.
+7. Update detection after input changes.
+8. Detection of externally modified output.
+9. Forced execution.
+10. Blocked phase caused by incomplete prerequisite.
+11. Downstream invalidation.
+12. State write safety.
+13. Invalid state schema.
+14. Status output.
+15. Dry-run behavior does not modify state.
+
+Use the repository's existing testing approach where possible.
+
+Do not rely only on manual inspection.
+
+# 19. Example migration for FTR-001
+
+Use the existing `FTR-001` feature as a compatibility example.
+
+Do not overwrite its existing artifacts blindly.
+
+For the existing feature:
+
+1. Resolve its current feature directory.
+2. Inspect its current documents and implementation.
+3. Create or initialize `state.yaml`.
+4. Infer phase status conservatively.
+5. Do not mark a phase `completed` unless required outputs exist and validation can support completion.
+6. Use `needs_update`, `blocked`, or `pending` when completion cannot be demonstrated.
+7. Record that initial state was migrated from existing repository artifacts.
+8. Confirm that these commands can resolve the feature:
+
+/feature-status FTR-001
+/requirement-document FTR-001 --dry-run
+/basic-design FTR-001 --dry-run
+/feature-all FTR-001 --dry-run
+
+Do not claim these commands function unless the corresponding prompt files and agent routing are actually present and consistent.
+
+# 20. Required command summary format
+
+Every modifying phase command must return a summary similar to:
+
+Phase: Basic design
+Feature: FTR-001
+Mode: UPDATE
+Result: PASS
+
+Inputs:
+- features/FTR-001-create-user/requirement-definition.md
+
+Created:
+- None
+
+Updated:
+- features/FTR-001-create-user/basic-design.md
+- features/FTR-001-create-user/state.yaml
+
+Unchanged:
+- Valid API contract section
+- Existing error-handling design
+
+Validation:
+- Design structure: PASS
+- Requirement traceability: PASS
+- Architecture consistency: PASS
+
+Downstream impact:
+- database-design: NEEDS_UPDATE
+- backend-implementation: NEEDS_UPDATE
+- frontend-implementation: NEEDS_UPDATE
+- testing: NEEDS_UPDATE
+- quality-review: NEEDS_UPDATE
+
+Warnings:
+- None
+
+Recommended next command:
+/database-design FTR-001
+
+For a failed or blocked command, use:
+
+Phase: Backend implementation
+Feature: FTR-001
+Mode: UPDATE
+Result: BLOCKED
+
+Blocking reason:
+- Database design has not passed validation.
+
+Required action:
+/database-design FTR-001
+
+Do not recommend continuing to a dependent phase while a prerequisite remains invalid.
+
+# 21. Documentation
+
+Update the repository README or the most appropriate agent documentation with:
+
+- architecture overview,
+- command list,
+- command examples,
+- supported options,
+- lifecycle phase order,
+- state statuses,
+- execution modes,
+- resume behavior,
+- invalidation behavior,
+- and troubleshooting instructions.
+
+Include a concise example:
+
+Step-by-step:
+
+/requirement-document FTR-001
+/basic-design FTR-001
+/database-design FTR-001
+/backend-implementation FTR-001
+/frontend-implementation FTR-001
+/testing FTR-001
+/quality-review FTR-001
+
+Complete execution:
+
+/feature-all FTR-001
+
+Resume execution:
+
+/feature-all FTR-001
+
+Check status:
+
+/feature-status FTR-001
+
+Force phase re-evaluation:
+
+/basic-design FTR-001 --force
+
+Preview without changes:
+
+/feature-all FTR-001 --dry-run
+
+# 22. Validation before completion
+
+Before reporting completion:
+
+1. Validate all prompt-file frontmatter and references.
+2. Validate every referenced agent and skill path.
+3. Validate that command names match prompt filenames.
+4. Validate the state schema.
+5. Run tests for `phase_state.py`.
+6. Run existing document verification scripts.
+7. Run applicable repository quality checks.
+8. Search for references to obsolete agent paths.
+9. Confirm that there is no contradictory duplicate workflow.
+10. Confirm that `--dry-run` does not modify artifacts or state.
+11. Confirm that `/feature-status` is read-only.
+12. Confirm that existing feature artifacts were preserved.
+13. Confirm that no test result was fabricated.
+14. Confirm that no secret or environment dump was added.
+
+If a check cannot be executed, report it as `NOT EXECUTED` or `BLOCKED`, including the reason.
+
+# 23. Final response
+
+When finished, provide:
+
+1. Architecture summary.
+2. Files created.
+3. Files updated.
+4. Files moved, archived, or removed.
+5. Legacy instructions migrated.
+6. Supported slash commands.
+7. State-model summary.
+8. Execution-mode rules.
+9. Downstream invalidation rules.
+10. Tests and validation commands actually executed.
+11. Actual test results.
+12. Checks not executed and reasons.
+13. Known limitations.
+14. Recommended usage sequence.
+
+Do not provide only a proposed design. Make the repository changes.
+
+Do not replace valid existing implementation with placeholder content.
+
+Do not claim completion unless the files were actually updated and the applicable validations were performed.

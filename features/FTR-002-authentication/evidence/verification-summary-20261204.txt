@@ -1,0 +1,23 @@
+FTR-002 authentication verification summary
+Date: 2026-12-04
+
+Frontend (working directory: project/frontend)
+- `npx vitest run --config vitest.config.ts --reporter=dot`: PASS, 9 files and 40 tests across authentication and FTR-001 UI.
+- Focused authentication suites: PASS, 16 tests across login/service/layout/validation/route guards, including the BCrypt byte-limit rule.
+- `npm run type-check`: PASS, exit 0.
+- `npm run lint`: PASS, exit 0.
+- `npm run format:check`: PASS, exit 0 after formatting.
+- `npm run build`: PASS, exit 0; production assets created.
+- Playwright browser E2E: NOT EXECUTED.
+
+Backend (working directory: project/backend)
+- `gradlew.bat --offline compileJava`: PASS, exit 0.
+- Gradle test compilation: BLOCKED before tests execute. Maven Central DNS failed resolving Testcontainers 1.21.3; offline retry confirmed the artifacts are not cached.
+- PostgreSQL/Testcontainers integration: BLOCKED; Docker was not run and dependencies were not available.
+
+Additional checks
+- `bash scripts/verify-documents.sh FTR-002-authentication`: PASS, exit 0.
+- `bash scripts/verify-traceability.sh FTR-002-authentication`: PASS, exit 0 after final traceability edits.
+- `npm audit`, manual security review, and no-secret scan: NOT EXECUTED for this feature.
+
+No credentials, environment values, or database data are recorded in this evidence.

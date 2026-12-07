@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "feature": {
+    "id": "FTR-001",
+    "directory": "FTR-001-create-user"
+  },
+  "workflow": {
+    "status": "pending",
+    "currentPhase": "requirement-document",
+    "lastUpdatedAt": "2026-12-07T09:06:58Z"
+  },
+  "phases": {
+    "requirement-document": {
+      "status": "pending",
+      "executionMode": null,
+      "dependsOn": [],
+      "inputFiles": [
+        {
+          "path": "feature:feature.md",
+          "sha256": "377150894a73d1ddf16040f65e9418bfed2da78c59cb894ecabe4ba70dd3e3ef"
+        },
+        {
+          "path": "root:knowledge/product-overview.md",
+          "sha256": "e409f0d27dd947be0640ebfdc0ccc538c6338c5fa1aec6056c07c2d0d99a4ced"
+        },
+        {
+          "path": "root:knowledge/glossary.md",
+          "sha256": "4cd56a2759f15cd44ecf53e484e095112ae7195fbf4e2821d59c9e2e37788f82"
+        },
+        {
+          "path": "root:knowledge/business-rules.md",
+          "sha256": "e9a10765e8c4844100ea281f78694199b9fef198f4f4871b646a2ab028f09e51"
+        },
+        {
+          "path": "root:templates/requirement-document/requirement-definition.template.md",
+          "sha256": "eb46a2ae31334ae407f37de00029fabbcc55c839ce6bf0683e74346d66640c24"
+        }
+      ],
+      "outputFiles": [
+        {
+          "path": "feature:requirement-document/requirement-definition.md",
+          "sha256": "3cfe9afcff69951e9022a752518afc070cae6ee91de8ec5afb8581c88c0f4485"
+        }
+      ],
+      "startedAt": null,
+      "completedAt": null,
+      "validation": {
+        "status": "not_executed",
+        "checks": []
+      },
+      "notes": [],
+      "blockers": []
+    },
+    "basic-design": {
+      "status": "pending",
+      "executionMode": null,
+      "dependsOn": [
+        "requirement-document"
+      ],
+      "inputFiles": [
+        {
+          "path": "feature:requirement-document/requirement-definition.md",
+          "sha256": "3cfe9afcff69951e9022a752518afc070cae6ee91de8ec5afb8581c88c0f4485"
+        },
+        {
+          "path": "root:knowledge/architecture.md",
+          "sha256": "e99c1e835af24dedf7198e8e66fcee40b5567dfc6faa455fcebc6010ea91d4b6"
+        },
+        {
+          "path": "root:knowledge/api-conventions.md",
+          "sha256": "c33cab8cd5dd6e29477dcd57230cf23ca4ba55debe8f5edce89270259dd34893"
+        },
+        {
+          "path": "root:knowledge/database-conventions.md",
+          "sha256": "05c3647dac56ac829133ff895de69389051904b8ff42ed9055730733ff81c296"
+        },
+        {
+          "path": "root:knowledge/frontend-architecture.md",
+          "sha256": "cf809ca68ad77eeb7d752b47a5583fb0de0cdff896713a248b67e2acd43b6626"
+        },
+        {
+          "path": "root:templates/basic-design/basic-design.template.md",
+          "sha256": "7ab958b5d302e79ce302e889896578ecbfd5e1148976140610f43fca0e6fe874"
+        },
+        {
+          "path": "root:templates/basic-design/task-list.template.md",
+          "sha256": "f211d8b356b0648f4162c4d2cf2bfe5a4bbff5e2734d08380595e6ccbcd76de9"
+        },
+        {
+          "path": "root:project/backend/src/main/java/com/example/featuredemo/controller",
+          "sha256": "3ed6aae072bad4e04b1283b21bc9be6f00c5210afd34fd28c050f3ac5367bc0f"
+        },
+        {
+          "path": "root:project/backend/src/main/java/com/example/featuredemo/dto",
+          "sha256": "4bbb0a5e0abf0d3becd4c54b2506705e8ab04f9295387325f9c2f392e573e7ec"
+        }
+      ],
+      "outputFiles": [
+        {
+          "path": "feature:basic-design/basic-design.md",
+          "sha256": "1201a37802ed6217610a7f8ca1d509bb626d89d7c650fe2a178b83a40aea2190"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Design overview",
+          "sha256": "d2ef79b551214ea6e2b181308f8a9836735613feda659df6e2c2349ed550d866"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Backend design overview",
+          "sha256": "1c2adab24e05e1ef0c8d67999b962dc3d0ef955b81b8b922129fabfe37e33d18"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Frontend design overview",
+          "sha256": "dbfbeb9aa7d11bdc178c0777867dd3de153664cdf818060998912e700581895d"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Screen specification",
+          "sha256": "399859bd56beaa062a168c7ff10a165c7df583545512bb85bd05064b77bfd6db"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Component hierarchy",
+          "sha256": "8ab83cc0036417cf5d2bd5e53dc25b8fc142456221b5488aede8c7aad14ab8dd"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Component responsibilities",
+          "sha256": "c845406f518b0a238a37a299845831742475b0e813339525e0bf1ec2558d1cac"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Form fields",
+          "sha256": "5f799a3070584a0a52b2d2e419b08d68501ba0bff4b0cce6aa44196fc358a6c4"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#UI states",
+          "sha256": "e02b8d20ccdcb8fdfdf532765cbf4168f0632ccc401a42ad71a18c331f6665c2"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#API design and models",
+          "sha256": "d41122036154cbf3568ec988ffbdb045d17b383e177ab30d9f9b4cc012a15e70"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#API integration",
+          "sha256": "26379f80808eca573782424e7272150a6cc3a8241def2d97af1803624ac12328"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Validation and error handling",
+          "sha256": "a45273d79795685bb7fdc96c236c96c397cb3f44cb8e5b7a7130951d19f718e3"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Accessibility design",
+          "sha256": "5c6575f436670c6f27ff3d3d038d8a24386f49c7f3891cc54cfc4c6ffe3fe1f1"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Responsive behavior",
+          "sha256": "eefd9d52a68c79ba347312954dd4df633586397d617bc0a134ea49415ee42dd5"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Security and CORS",
+          "sha256": "ce307c0f070041fe7ee290b99b66d160fae222f0f15935d67302d97a9cce9fe8"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Backend files to create or modify",
+          "sha256": "2de696c58237f5f08ba9fed369fef1144c7994d7b8204a32381b8fc65d2808ed"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Frontend files to create",
+          "sha256": "81dd958ac55314b98f361a8fb81c86767be7c95d09813e3aefb89f78c3c2c7a8"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Frontend files to modify",
+          "sha256": "2e2c94125932ae47678e9322be9830379c3ba5c4460836e93b8d32fc70e2b7f5"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Frontend requirement mapping",
+          "sha256": "cd7d381f4c567974df1446f3934787710f1fecf6b20e48eb8d35964145eb2507"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Sequence flow",
+          "sha256": "f0c2b659fbce2fbba311f4bf943087faf1b13abb2ca102ba5cd7a2c680488dd3"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#selector:other-sections",
+          "sha256": "86d75518d446a1595856377ec6d0ba496f9b231027938c91527eb134090ee9df"
+        }
+      ],
+      "startedAt": null,
+      "completedAt": null,
+      "validation": {
+        "status": "not_executed",
+        "checks": []
+      },
+      "notes": [],
+      "blockers": []
+    },
+    "database-design": {
+      "status": "pending",
+      "executionMode": null,
+      "dependsOn": [
+        "basic-design"
+      ],
+      "inputFiles": [
+        {
+          "path": "feature:requirement-document/requirement-definition.md",
+          "sha256": "3cfe9afcff69951e9022a752518afc070cae6ee91de8ec5afb8581c88c0f4485"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md#Backend design overview",
+          "sha256": "1c2adab24e05e1ef0c8d67999b962dc3d0ef955b81b8b922129fabfe37e33d18"
+        },
+        {
+          "path": "root:knowledge/database-conventions.md",
+          "sha256": "05c3647dac56ac829133ff895de69389051904b8ff42ed9055730733ff81c296"
+        },
+        {
+          "path": "root:project/backend/src/main/resources/schema.sql",
+          "sha256": "59196b6bc79f259a842265e3f310c1dc36813bd69016f167af711a1d480bb28a"
+        }
+      ],
+      "outputFiles": [],
+      "startedAt": null,
+      "completedAt": null,
+      "validation": {
+        "status": "not_executed",
+        "checks": []
+      },
+      "notes": [],
+      "blockers": []
+    },
+    "backend-implementation": {
+      "status": "pending",
+      "executionMode": null,
+      "dependsOn": [
+        "database-design"
+      ],
+      "inputFiles": [
+        {
+          "path": "feature:requirement-document/requirement-definition.md",
+          "sha256": "3cfe9afcff69951e9022a752518afc070cae6ee91de8ec5afb8581c88c0f4485"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md",
+          "sha256": "1201a37802ed6217610a7f8ca1d509bb626d89d7c650fe2a178b83a40aea2190"
+        },
+        {
+          "path": "feature:basic-design/task-list.md",
+          "sha256": "134fa7e206c1b93fbc22df66a615c544150d4f3c466ff429bff2aeaa00ff0155"
+        },
+        {
+          "path": "root:project/backend/build.gradle",
+          "sha256": "04f11e92dcd267d5f29a7b4db7149b08f1824122909e35cf5ad4846518c9920b"
+        },
+        {
+          "path": "root:knowledge/architecture.md",
+          "sha256": "e99c1e835af24dedf7198e8e66fcee40b5567dfc6faa455fcebc6010ea91d4b6"
+        },
+        {
+          "path": "root:knowledge/security-rules.md",
+          "sha256": "546cab47a59305706d484e0833d6092e028944e3bbb39ab73b2606eed5e3ca52"
+        }
+      ],
+      "outputFiles": [
+        {
+          "path": "root:project/backend/src/main",
+          "sha256": "a58fb803ec319b9333116ae55f62bfc0a603509c3f9beb6bb6d6df4797b607e0"
+        },
+        {
+          "path": "root:project/backend/src/test",
+          "sha256": "417f59dfeb6131b03d057f15eae0d1601525a42c35057c3727ae9cc4ab8cb979"
+        }
+      ],
+      "startedAt": null,
+      "completedAt": null,
+      "validation": {
+        "status": "not_executed",
+        "checks": []
+      },
+      "notes": [],
+      "blockers": []
+    },
+    "frontend-implementation": {
+      "status": "pending",
+      "executionMode": null,
+      "dependsOn": [
+        "backend-implementation"
+      ],
+      "inputFiles": [
+        {
+          "path": "feature:requirement-document/requirement-definition.md",
+          "sha256": "3cfe9afcff69951e9022a752518afc070cae6ee91de8ec5afb8581c88c0f4485"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md",
+          "sha256": "1201a37802ed6217610a7f8ca1d509bb626d89d7c650fe2a178b83a40aea2190"
+        },
+        {
+          "path": "feature:basic-design/task-list.md",
+          "sha256": "134fa7e206c1b93fbc22df66a615c544150d4f3c466ff429bff2aeaa00ff0155"
+        },
+        {
+          "path": "root:project/backend/src/main/java/com/example/featuredemo/controller",
+          "sha256": "3ed6aae072bad4e04b1283b21bc9be6f00c5210afd34fd28c050f3ac5367bc0f"
+        },
+        {
+          "path": "root:project/backend/src/main/java/com/example/featuredemo/dto",
+          "sha256": "4bbb0a5e0abf0d3becd4c54b2506705e8ab04f9295387325f9c2f392e573e7ec"
+        },
+        {
+          "path": "root:project/frontend/package.json",
+          "sha256": "52d5eb61869ecddb950e926b08c1ae752a935ea1702eca0612d3e85fcfefedbe"
+        },
+        {
+          "path": "root:knowledge/frontend-architecture.md",
+          "sha256": "cf809ca68ad77eeb7d752b47a5583fb0de0cdff896713a248b67e2acd43b6626"
+        },
+        {
+          "path": "root:knowledge/accessibility-rules.md",
+          "sha256": "465791f3214f526604f1ba01b135f5fdf38f3221d7a61cd715d2d48ff5791340"
+        }
+      ],
+      "outputFiles": [
+        {
+          "path": "root:project/frontend/src",
+          "sha256": "46a2c5ce5158b68d6dfe24d7e27281351fabe589f00eb884a5a9a14f4c2d5128"
+        },
+        {
+          "path": "root:project/frontend/tests/unit",
+          "sha256": "b10176a03bafec2907ae078a79d4ed20519e0d9ceb9ed08b94b78b14b4c49e77"
+        }
+      ],
+      "startedAt": null,
+      "completedAt": null,
+      "validation": {
+        "status": "not_executed",
+        "checks": []
+      },
+      "notes": [],
+      "blockers": []
+    },
+    "testing": {
+      "status": "pending",
+      "executionMode": null,
+      "dependsOn": [
+        "frontend-implementation"
+      ],
+      "inputFiles": [
+        {
+          "path": "feature:requirement-document/requirement-definition.md",
+          "sha256": "3cfe9afcff69951e9022a752518afc070cae6ee91de8ec5afb8581c88c0f4485"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md",
+          "sha256": "1201a37802ed6217610a7f8ca1d509bb626d89d7c650fe2a178b83a40aea2190"
+        },
+        {
+          "path": "feature:basic-design/task-list.md",
+          "sha256": "134fa7e206c1b93fbc22df66a615c544150d4f3c466ff429bff2aeaa00ff0155"
+        },
+        {
+          "path": "root:templates/testing/test-plan.template.md",
+          "sha256": "e74e504ed9f1a0610bb64965de9de9c796cb6f79d544144e4890f46b8a539d03"
+        },
+        {
+          "path": "root:templates/testing/test-report.template.md",
+          "sha256": "c79b12da8b535c93fb04acedad8cbd0ab3e50dc61b29ef626ad86aa3d96aa44c"
+        },
+        {
+          "path": "root:project/backend/src/main",
+          "sha256": "a58fb803ec319b9333116ae55f62bfc0a603509c3f9beb6bb6d6df4797b607e0"
+        },
+        {
+          "path": "root:project/backend/src/test",
+          "sha256": "417f59dfeb6131b03d057f15eae0d1601525a42c35057c3727ae9cc4ab8cb979"
+        },
+        {
+          "path": "root:project/frontend/src",
+          "sha256": "46a2c5ce5158b68d6dfe24d7e27281351fabe589f00eb884a5a9a14f4c2d5128"
+        },
+        {
+          "path": "root:project/frontend/tests",
+          "sha256": "e66d59681ac6f1082e71407f4779256c21f4a16b9b615014b7fbb796de9c2c74"
+        }
+      ],
+      "outputFiles": [
+        {
+          "path": "feature:testing/test-plan.md",
+          "sha256": "c1845d00616c7d793344909ea8a58e8ea77739c6069957d880b6b5d149dc0c3b"
+        },
+        {
+          "path": "feature:testing/test-report.md",
+          "sha256": "cbae3244746bc2e23f5306e58cfed238dba257614e88dd84def62373023dfbc7"
+        },
+        {
+          "path": "root:project/frontend/e2e",
+          "sha256": "29c0271a1d6478ea396ddc999ca1eec03238c7995b59615fb699232ab82958f6"
+        }
+      ],
+      "startedAt": null,
+      "completedAt": null,
+      "validation": {
+        "status": "not_executed",
+        "checks": []
+      },
+      "notes": [],
+      "blockers": []
+    },
+    "quality-review": {
+      "status": "pending",
+      "executionMode": null,
+      "dependsOn": [
+        "testing"
+      ],
+      "inputFiles": [
+        {
+          "path": "feature:requirement-document/requirement-definition.md",
+          "sha256": "3cfe9afcff69951e9022a752518afc070cae6ee91de8ec5afb8581c88c0f4485"
+        },
+        {
+          "path": "feature:basic-design/basic-design.md",
+          "sha256": "1201a37802ed6217610a7f8ca1d509bb626d89d7c650fe2a178b83a40aea2190"
+        },
+        {
+          "path": "feature:basic-design/task-list.md",
+          "sha256": "134fa7e206c1b93fbc22df66a615c544150d4f3c466ff429bff2aeaa00ff0155"
+        },
+        {
+          "path": "feature:testing/test-plan.md",
+          "sha256": "c1845d00616c7d793344909ea8a58e8ea77739c6069957d880b6b5d149dc0c3b"
+        },
+        {
+          "path": "feature:testing/test-report.md",
+          "sha256": "cbae3244746bc2e23f5306e58cfed238dba257614e88dd84def62373023dfbc7"
+        },
+        {
+          "path": "feature:requirement-document/traceability.md",
+          "sha256": "2c5f436d81aefd6e2fae8fb540d20f109050c1036ce11b05ff6f98db08095c69"
+        },
+        {
+          "path": "root:templates/quality-review/delivery-report.template.md",
+          "sha256": "909443bce95011782ffbcec5b9ae128ec5072c3a958bef300bb515ab6e8c0055"
+        },
+        {
+          "path": "root:project/backend/src",
+          "sha256": "532770d088fc134812c622a39a5f5136280a329c8f33fc5ed8963b9fe0a29d06"
+        },
+        {
+          "path": "root:project/frontend/src",
+          "sha256": "46a2c5ce5158b68d6dfe24d7e27281351fabe589f00eb884a5a9a14f4c2d5128"
+        },
+        {
+          "path": "root:project/frontend/tests",
+          "sha256": "e66d59681ac6f1082e71407f4779256c21f4a16b9b615014b7fbb796de9c2c74"
+        }
+      ],
+      "outputFiles": [
+        {
+          "path": "feature:quality-review/delivery-report.md",
+          "sha256": "c7fb4b194f7e0990c0f83e67f585ff4c0349567b5b563d1d25c28b832fd0b55b"
+        }
+      ],
+      "startedAt": null,
+      "completedAt": null,
+      "validation": {
+        "status": "not_executed",
+        "checks": []
+      },
+      "notes": [],
+      "blockers": []
+    }
+  },
+  "migration": {
+    "migrated": true,
+    "source": "existing repository artifacts",
+    "notes": [
+      "Existing artifacts were fingerprinted for comparison only; no phase completion or validation result was inferred.",
+      "Fingerprint observations refreshed for never-started pending phases; no validation or completion was inferred."
+    ]
+  }
+}

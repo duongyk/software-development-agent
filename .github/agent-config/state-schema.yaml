@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "format": "JSON-compatible YAML 1.2; parsed with Python standard-library json",
+  "featureRoot": "features",
+  "stateFile": "state.yaml",
+  "featureIdPattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+  "phaseOrder": [
+    "requirement-document",
+    "basic-design",
+    "database-design",
+    "backend-implementation",
+    "frontend-implementation",
+    "testing",
+    "quality-review"
+  ],
+  "phaseStatuses": [
+    "pending",
+    "in_progress",
+    "completed",
+    "needs_update",
+    "failed",
+    "blocked",
+    "skipped"
+  ],
+  "executionModes": [
+    "initial",
+    "review",
+    "update",
+    "forced",
+    "review_only",
+    "dry_run"
+  ],
+  "validationStatuses": [
+    "passed",
+    "failed",
+    "blocked",
+    "not_executed"
+  ],
+  "workflowStatuses": [
+    "pending",
+    "in_progress",
+    "completed",
+    "failed",
+    "blocked"
+  ],
+  "phases": {
+    "requirement-document": {
+      "displayName": "Requirement analysis",
+      "dependsOn": [],
+      "inputs": [
+        {"scope": "feature", "path": "feature.md"},
+        {"scope": "root", "path": "knowledge/product-overview.md"},
+        {"scope": "root", "path": "knowledge/glossary.md"},
+        {"scope": "root", "path": "knowledge/business-rules.md"},
+        {"scope": "root", "path": "templates/requirement-document/requirement-definition.template.md"},
+        {"scope": "feature", "path": "requirement-document/feedback.md", "optional": true},
+        {"scope": "feature", "path": "requirement-document/addition.md", "optional": true}
+      ],
+      "outputs": [
+        {"scope": "feature", "path": "requirement-document/requirement-definition.md"}
+      ],
+      "downstreamImpact": "A changed requirement output invalidates every dependent phase; preserve their prior artifacts."
+    },
+    "basic-design": {
+      "displayName": "Basic design",
+      "dependsOn": ["requirement-document"],
+      "inputs": [
+        {"scope": "feature", "path": "requirement-document/requirement-definition.md"},
+        {"scope": "root", "path": "knowledge/architecture.md"},
+        {"scope": "root", "path": "knowledge/api-conventions.md"},
+        {"scope": "root", "path": "knowledge/database-conventions.md"},
+        {"scope": "root", "path": "knowledge/frontend-architecture.md"},
+        {"scope": "root", "path": "templates/basic-design/basic-design.template.md"},
+        {"scope": "root", "path": "templates/basic-design/task-list.template.md"},
+        {"scope": "feature", "path": "basic-design/feedback.md", "optional": true},
+        {"scope": "feature", "path": "basic-design/addition.md", "optional": true},
+        {
+          "scope": "root",
+          "path": "project/backend/src/main/java/com/example/featuredemo/controller"
+        },
+        {
+          "scope": "root",
+          "path": "project/backend/src/main/java/com/example/featuredemo/dto"
+        }
+      ],
+      "outputs": [
+        {"scope": "feature", "path": "basic-design/basic-design.md"},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Design overview", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Backend design overview", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Frontend design overview", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Database and transaction design", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Screen specification", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Component hierarchy", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Component responsibilities", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Form fields", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## UI states", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## API design", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## API design and models", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Request and response models", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## API integration", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Validation and error handling", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Accessibility design", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Responsive behavior", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Security considerations", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Security and CORS", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Backend files to create or modify", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Frontend files to create", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Frontend files to modify", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Frontend requirement mapping", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Requirement mapping", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Sequence flow", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Sequence flows", "optional": true},
+        {"scope": "feature", "path": "basic-design/basic-design.md", "section": "## Compatibility and approval notes", "optional": true},
+        {
+          "scope": "feature",
+          "path": "basic-design/basic-design.md",
+          "selector": "other-sections",
+          "excludeSections": [
+            "## Backend design overview",
+            "## Frontend design overview",
+            "## Screen specification",
+            "## Component hierarchy",
+            "## Component responsibilities",
+            "## Form fields",
+            "## UI states",
+            "## API design",
+            "## API design and models",
+            "## Request and response models",
+            "## API integration",
+            "## Validation and error handling",
+            "## Database and transaction design",
+            "## Accessibility design",
+            "## Responsive behavior",
+            "## Security considerations",
+            "## Security and CORS",
+            "## Backend files to create or modify",
+            "## Frontend files to create",
+            "## Frontend files to modify",
+            "## Frontend requirement mapping",
+            "## Sequence flow",
+            "## Sequence flows"
+          ],
+          "optional": true
+        }
+      ],
+      "outputImpactRules": [
+        {"artifact": "feature:basic-design/basic-design.md#Frontend design overview", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Screen specification", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Component hierarchy", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Component responsibilities", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Form fields", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#UI states", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#API integration", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Accessibility design", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Responsive behavior", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Frontend files to create", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Frontend files to modify", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Frontend requirement mapping", "downstream": ["frontend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Database and transaction design", "downstream": ["database-design"]},
+        {"artifact": "feature:basic-design/basic-design.md#Backend design overview", "downstream": ["backend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#API design", "downstream": ["backend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#API design and models", "downstream": ["backend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Request and response models", "downstream": ["backend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Validation and error handling", "downstream": ["backend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Security considerations", "downstream": ["backend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Security and CORS", "downstream": ["backend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Backend files to create or modify", "downstream": ["backend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Sequence flow", "downstream": ["backend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Sequence flows", "downstream": ["backend-implementation"]},
+        {"artifact": "feature:basic-design/basic-design.md#Design overview", "downstream": ["database-design", "backend-implementation", "frontend-implementation", "testing", "quality-review"]},
+        {"artifact": "feature:basic-design/basic-design.md#Requirement mapping", "downstream": ["database-design", "backend-implementation", "frontend-implementation", "testing", "quality-review"]},
+        {"artifact": "feature:basic-design/basic-design.md#Compatibility and approval notes", "downstream": ["database-design", "backend-implementation", "frontend-implementation", "testing", "quality-review"]}
+      ],
+      "downstreamImpact": "Section-level outputImpactRules route frontend-only changes to frontend work and database-section changes to database work; cross-cutting sections invalidate all descendants; unclassified design changes invalidate all descendants."
+    },
+    "database-design": {
+      "displayName": "Database design",
+      "dependsOn": ["basic-design"],
+      "inputs": [
+        {"scope": "feature", "path": "requirement-document/requirement-definition.md"},
+        {
+          "scope": "feature",
+          "path": "basic-design/basic-design.md",
+          "section": "## Backend design overview"
+        },
+        {"scope": "root", "path": "knowledge/database-conventions.md"},
+        {"scope": "root", "path": "project/backend/src/main/resources/schema.sql"},
+        {"scope": "feature", "path": "database-design/feedback.md", "optional": true},
+        {"scope": "feature", "path": "database-design/addition.md", "optional": true}
+      ],
+      "outputs": [
+        {
+          "scope": "feature",
+          "path": "basic-design/basic-design.md",
+          "section": "## Database and transaction design"
+        }
+      ],
+      "downstreamImpact": "A changed database-design section invalidates backend implementation and its dependent phases."
+    },
+    "backend-implementation": {
+      "displayName": "Backend implementation",
+      "dependsOn": ["database-design"],
+      "inputs": [
+        {"scope": "feature", "path": "requirement-document/requirement-definition.md"},
+        {"scope": "feature", "path": "basic-design/basic-design.md"},
+        {"scope": "feature", "path": "basic-design/task-list.md"},
+        {"scope": "feature", "path": "backend-implementation/feedback.md", "optional": true},
+        {"scope": "feature", "path": "backend-implementation/addition.md", "optional": true},
+        {"scope": "root", "path": "project/backend/build.gradle"},
+        {"scope": "root", "path": "knowledge/architecture.md"},
+        {"scope": "root", "path": "knowledge/security-rules.md"}
+      ],
+      "outputs": [
+        {"scope": "root", "path": "project/backend/src/main"},
+        {"scope": "root", "path": "project/backend/src/test"}
+      ],
+      "downstreamImpact": "A changed backend implementation or API contract invalidates frontend integration and later dependent phases."
+    },
+    "frontend-implementation": {
+      "displayName": "Frontend implementation",
+      "dependsOn": ["backend-implementation"],
+      "inputs": [
+        {"scope": "feature", "path": "requirement-document/requirement-definition.md"},
+        {"scope": "feature", "path": "basic-design/basic-design.md"},
+        {"scope": "feature", "path": "basic-design/task-list.md"},
+        {"scope": "feature", "path": "frontend-implementation/feedback.md", "optional": true},
+        {"scope": "feature", "path": "frontend-implementation/addition.md", "optional": true},
+        {"scope": "root", "path": "project/backend/src/main/java/com/example/featuredemo/controller"},
+        {"scope": "root", "path": "project/backend/src/main/java/com/example/featuredemo/dto"},
+        {"scope": "root", "path": "project/frontend/package.json"},
+        {"scope": "root", "path": "knowledge/frontend-architecture.md"},
+        {"scope": "root", "path": "knowledge/accessibility-rules.md"}
+      ],
+      "outputs": [
+        {"scope": "root", "path": "project/frontend/src"},
+        {"scope": "root", "path": "project/frontend/tests/unit"}
+      ],
+      "downstreamImpact": "A changed frontend implementation invalidates test execution and quality review, not database design."
+    },
+    "testing": {
+      "displayName": "Testing",
+      "dependsOn": ["frontend-implementation"],
+      "inputs": [
+        {"scope": "feature", "path": "requirement-document/requirement-definition.md"},
+        {"scope": "feature", "path": "basic-design/basic-design.md"},
+        {"scope": "feature", "path": "basic-design/task-list.md"},
+        {"scope": "root", "path": "templates/testing/test-plan.template.md"},
+        {"scope": "root", "path": "templates/testing/test-report.template.md"},
+        {"scope": "feature", "path": "testing/feedback.md", "optional": true},
+        {"scope": "feature", "path": "testing/addition.md", "optional": true},
+        {"scope": "root", "path": "project/backend/src/main"},
+        {"scope": "root", "path": "project/backend/src/test"},
+        {"scope": "root", "path": "project/frontend/src"},
+        {"scope": "root", "path": "project/frontend/tests"}
+      ],
+      "outputs": [
+        {"scope": "feature", "path": "testing/test-plan.md"},
+        {"scope": "feature", "path": "testing/test-report.md"},
+        {"scope": "root", "path": "project/frontend/e2e"}
+      ],
+      "downstreamImpact": "Test-plan, test-code, or test-result changes invalidate quality review only; implementation remains intact."
+    },
+    "quality-review": {
+      "displayName": "Quality review and delivery",
+      "dependsOn": ["testing"],
+      "inputs": [
+        {"scope": "feature", "path": "requirement-document/requirement-definition.md"},
+        {"scope": "feature", "path": "basic-design/basic-design.md"},
+        {"scope": "feature", "path": "basic-design/task-list.md"},
+        {"scope": "feature", "path": "testing/test-plan.md"},
+        {"scope": "feature", "path": "testing/test-report.md"},
+        {"scope": "feature", "path": "requirement-document/traceability.md"},
+        {"scope": "root", "path": "templates/quality-review/delivery-report.template.md"},
+        {"scope": "feature", "path": "quality-review/feedback.md", "optional": true},
+        {"scope": "feature", "path": "quality-review/addition.md", "optional": true},
+        {"scope": "root", "path": "project/backend/src"},
+        {"scope": "root", "path": "project/frontend/src"},
+        {"scope": "root", "path": "project/frontend/tests"}
+      ],
+      "outputs": [
+        {"scope": "feature", "path": "quality-review/delivery-report.md"}
+      ],
+      "downstreamImpact": "No later phase exists; review findings that change upstream artifacts invalidate their dependent phases."
+    }
+  },
+  "stateRecord": {
+    "requiredTopLevel": ["schemaVersion", "feature", "workflow", "phases", "migration"],
+    "phaseFields": [
+      "status",
+      "executionMode",
+      "dependsOn",
+      "inputFiles",
+      "outputFiles",
+      "startedAt",
+      "completedAt",
+      "validation",
+      "notes",
+      "blockers"
+    ],
+    "fingerprintFields": ["path", "sha256"]
+  }
+}

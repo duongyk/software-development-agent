@@ -1,0 +1,116 @@
+project:
+  name: Feature Demo
+  purpose: Demonstrate a traceable, AI-assisted full-stack feature lifecycle.
+  backend_base_package: com.example.featuredemo
+  document_language: English
+  source_code_language: English
+  character_encoding: UTF-8
+
+technology:
+  backend:
+    java: 21
+    spring_boot: 4.0.2
+    gradle_wrapper: 8.14.3
+    gradle_dsl: Groovy
+    persistence: Spring Data JPA
+    database: PostgreSQL
+    validation: Jakarta Bean Validation
+    tests: [Spring Boot Test, JUnit 5, Mockito, Testcontainers PostgreSQL]
+    schema_behavior: schema.sql bootstraps new databases; Hibernate validates
+  frontend:
+    framework: Vue 3
+    language: TypeScript strict mode
+    build: Vite
+    routing: Vue Router
+    state: Pinia available for genuinely shared state
+    api: Axios with typed service boundary
+    quality: [ESLint, Prettier, Vitest, Vue Test Utils, Playwright]
+    package_manager: npm with committed package-lock.json
+
+paths:
+  backend_root: project/backend
+  backend_source: project/backend/src/main/java
+  backend_resources: project/backend/src/main/resources
+  backend_tests: project/backend/src/test/java
+  frontend_root: project/frontend
+  frontend_source: project/frontend/src
+  frontend_unit_tests: project/frontend/tests
+  frontend_e2e_tests: project/frontend/e2e
+  feature_documents: features
+  knowledge: knowledge
+  templates: templates
+  verification_scripts: scripts
+  copilot_configuration: .github
+  lifecycle_prompts: .github/prompts
+  lifecycle_common_skill: .github/skills/lifecycle-common
+  lifecycle_state_schema: .github/agent-config/state-schema.yaml
+  feature_state_file: features/<feature-directory>/state.yaml
+
+commands:
+  backend_windows:
+    build: gradlew.bat clean build
+    test: gradlew.bat clean test
+    working_directory: project/backend
+  backend_posix:
+    build: ./gradlew clean build
+    test: ./gradlew clean test
+    working_directory: project/backend
+  frontend:
+    checks:
+      - npm ci
+      - npm run type-check
+      - npm run lint
+      - npm run format:check
+      - npm run test:unit
+      - npm run build
+      - npm run test:e2e
+    working_directory: project/frontend
+  lifecycle:
+    status: python .github/skills/lifecycle-common/scripts/phase_state.py status <feature-id>
+    tests: python -m unittest discover -s .github/skills/lifecycle-common/tests -p "test_*.py"
+    working_directory: repository root
+
+runtime:
+  lifecycle_tooling:
+    python: 3.9+ with standard library only
+    state_format: JSON-compatible YAML 1.2
+    yaml_runtime_dependency: none
+  frontend_url: http://localhost:5173
+  backend_url: http://localhost:8080
+  api_base_url: http://localhost:8080/api/v1
+  e2e_requirements:
+    - PostgreSQL-backed backend available at http://localhost:8080
+    - Explicit local CORS_ALLOWED_ORIGINS=http://localhost:5173
+    - Available browser
+    - Playwright starts only the frontend
+
+database_and_environment:
+  variables:
+    DB_URL: Backend PostgreSQL JDBC URL, supplied only through the backend process environment.
+    DB_USERNAME: Backend database username, supplied only through the backend process environment.
+    DB_PASSWORD: Backend database password, supplied only through the backend process environment.
+    CORS_ALLOWED_ORIGINS: Explicit comma-separated origins; default is empty.
+    BOOTSTRAP_ADMIN_EMAIL: Optional initial administrator email; paired with a BCrypt password hash; insert-if-absent only.
+    BOOTSTRAP_ADMIN_PASSWORD_HASH: Optional initial administrator BCrypt hash; never use plaintext or store in SQL.
+    SESSION_COOKIE_SECURE: Defaults true; false is allowed only for local HTTP development.
+    VITE_API_BASE_URL: Public frontend API base URL; local fallback is http://localhost:8080/api/v1.
+    E2E_ADMIN_EMAIL: Process-only authenticated Playwright account email; never echo in logs/evidence.
+    E2E_ADMIN_PASSWORD: Process-only authenticated Playwright password; never echo in logs/evidence.
+  schema: project/backend/src/main/resources/schema.sql initializes new databases but does not upgrade existing schemas.
+  integration_tests: PostgreSQL integration tests require Docker or a compatible Testcontainers runtime.
+  secrets: Never place secrets in VITE_ variables or tracked files.
+
+naming:
+  java_packages: lowercase
+  java_types: UpperCamelCase
+  java_methods_and_fields: lowerCamelCase
+  vue_components: PascalCase
+  vue_composables: use-prefixed
+  feature_directories: identifier plus short kebab-case name
+  identifiers:
+    requirements: [FR-###, NFR-###, BR-###]
+    tasks: TASK-###
+    tests: TC-###
+    quality_gates: QG-###
+  database_names: lowercase snake_case
+  public_user_identifier: UUID; internal database identifiers are never returned by the API

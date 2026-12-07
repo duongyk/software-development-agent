@@ -1,0 +1,7 @@
+DB_URL=jdbc:postgresql://localhost:5432/feature_demo
+DB_USERNAME=<your-local-db-username>
+DB_PASSWORD=<your-local-db-password>
+CORS_ALLOWED_ORIGINS=http://localhost:5173
+SESSION_COOKIE_SECURE=false
+BOOTSTRAP_ADMIN_EMAIL=<your-local-admin-email>
+BOOTSTRAP_ADMIN_PASSWORD_HASH=<bcrypt-hash-for-admin-password>
